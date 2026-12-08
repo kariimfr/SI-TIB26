@@ -187,14 +187,16 @@
                                 </p>
                             </div>
 
-                            <div>
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                    Nama Pelapor
-                                </p>
-                                <p class="mt-1.5 font-semibold text-slate-800">
-                                    {{ $pelanggaran->pelapor?->nama ?? 'Tidak tersedia' }}
-                                </p>
-                            </div>
+                            @unless (auth()->user()->hasRole('siswa'))
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                                        Nama Pelapor
+                                    </p>
+                                    <p class="mt-1.5 font-semibold text-slate-800">
+                                        {{ $pelanggaran->pelapor?->nama ?? 'Tidak tersedia' }}
+                                    </p>
+                                </div>
+                            @endunless
                         </div>
                     </div>
                 </div>

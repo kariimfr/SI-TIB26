@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\PerkembanganSikap;
 use App\Models\Siswa;
 use App\Models\TindakLanjut;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -70,7 +70,7 @@ class PerkembanganSikapController extends Controller
         ]);
 
         // Memastikan tindak lanjut sesuai dengan siswa yang dipilih.
-        if (!empty($data['tindak_lanjut_id'])) {
+        if (! empty($data['tindak_lanjut_id'])) {
             $tindakLanjutValid = TindakLanjut::where('id', $data['tindak_lanjut_id'])
                 ->whereHas('pelanggaran', function ($query) use ($data) {
                     $query->where('siswa_id', $data['siswa_id'])
@@ -78,7 +78,7 @@ class PerkembanganSikapController extends Controller
                 })
                 ->exists();
 
-            if (!$tindakLanjutValid) {
+            if (! $tindakLanjutValid) {
                 throw ValidationException::withMessages([
                     'tindak_lanjut_id' => 'Tindak lanjut tidak sesuai dengan siswa yang dipilih.',
                 ]);
@@ -137,7 +137,8 @@ class PerkembanganSikapController extends Controller
     /**
      * Memperbarui data perkembangan sikap.
      */
-    public function update(Request $request,PerkembanganSikap $perkembanganSikap): RedirectResponse {
+    public function update(Request $request, PerkembanganSikap $perkembanganSikap): RedirectResponse
+    {
         $data = $request->validate([
             'siswa_id' => ['required', 'exists:siswa,id'],
             'tindak_lanjut_id' => ['nullable', 'exists:tindak_lanjut,id'],
@@ -148,7 +149,7 @@ class PerkembanganSikapController extends Controller
         ]);
 
         // Memastikan tindak lanjut sesuai dengan siswa yang dipilih.
-        if (!empty($data['tindak_lanjut_id'])) {
+        if (! empty($data['tindak_lanjut_id'])) {
             $tindakLanjutValid = TindakLanjut::where('id', $data['tindak_lanjut_id'])
                 ->whereHas('pelanggaran', function ($query) use ($data) {
                     $query->where('siswa_id', $data['siswa_id'])
@@ -156,7 +157,7 @@ class PerkembanganSikapController extends Controller
                 })
                 ->exists();
 
-            if (!$tindakLanjutValid) {
+            if (! $tindakLanjutValid) {
                 throw ValidationException::withMessages([
                     'tindak_lanjut_id' => 'Tindak lanjut tidak sesuai dengan siswa yang dipilih.',
                 ]);

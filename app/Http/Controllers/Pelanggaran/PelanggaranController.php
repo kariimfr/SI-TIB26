@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pelanggaran;
 
+use App\Exports\PelanggaranExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelanggaran\CariSiswaRequest;
 use App\Http\Requests\Pelanggaran\StorePelanggaranRequest;
@@ -10,11 +11,13 @@ use App\Models\BuktiPelanggaran;
 use App\Models\JenisPelanggaran;
 use App\Models\Pelanggaran;
 use App\Services\PelanggaranService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PelanggaranController extends Controller
 {
@@ -26,13 +29,14 @@ class PelanggaranController extends Controller
 
         $pengguna = $request->user();
         $status = $request->input('status');
+        $scope = $request->input('scope');
 
         $query = Pelanggaran::query()
             ->with(['siswa', 'jenisPelanggaran', 'pelapor'])
             ->latest('tanggal_kejadian');
 
-        if ($pengguna->hasRole('siswa')) {
-            $query->whereHas('siswa', fn($builder) => $builder->where('pengguna_id', $pengguna->id));
+        if ($pengguna->hasRole('siswa') || $scope === 'saya') {
+            $query->whereHas('siswa', fn ($builder) => $builder->where('pengguna_id', $pengguna->id));
         }
 
         if (in_array($status, ['menunggu', 'disetujui', 'ditolak'], true)) {
@@ -55,6 +59,7 @@ class PelanggaranController extends Controller
             'pelanggarans' => $query->paginate(15)->withQueryString(),
             'jenisPelanggaran' => JenisPelanggaran::where('status', 'aktif')->pluck('nama_pelanggaran', 'id'),
             'filter' => $request->only(['status', 'siswa_id', 'dari', 'sampai']),
+            'scope' => $scope,
         ]);
     }
 
@@ -122,5 +127,48 @@ class PelanggaranController extends Controller
         $this->authorize('downloadBukti', $pelanggaran);
 
         return Storage::disk('local')->download($bukti->path_file, $bukti->nama_file);
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $this->authorize('viewAny', Pelanggaran::class);
+
+        $pengguna = $request->user();
+
+        // Mengambil filter yang digunakan pada halaman daftar laporan.
+        $filter = $request->only([
+            'status',
+            'siswa_id',
+            'dari',
+            'sampai',
+        ]);
+
+        // Siswa (atau mode riwayat "saya") hanya mengekspor laporan atas dirinya sendiri.
+        $penggunaId = ($pengguna->hasRole('siswa') || $request->input('scope') === 'saya')
+            ? $pengguna->id
+            : null;
+
+        return Excel::download(
+            new PelanggaranExport($filter, $penggunaId),
+            'laporan-pelanggaran-'.now()->format('Y-m-d').'.xlsx'
+        );
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $this->authorize('viewAny', Pelanggaran::class);
+
+        $pengguna = $request->user();
+        $filter = $request->only(['status', 'siswa_id', 'dari', 'sampai']);
+        $penggunaId = ($pengguna->hasRole('siswa') || $request->input('scope') === 'saya')
+            ? $pengguna->id
+            : null;
+        $rows = (new PelanggaranExport($filter, $penggunaId))->collection();
+
+        return Pdf::loadView('exports.pelanggaran-pdf', [
+            'rows' => $rows,
+            'tanggalCetak' => now()->format('d-m-Y H:i'),
+        ])->setPaper('a4', 'landscape')
+            ->download('laporan-pelanggaran-'.now()->format('Y-m-d').'.pdf');
     }
 }

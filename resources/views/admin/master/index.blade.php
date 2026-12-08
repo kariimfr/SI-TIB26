@@ -23,11 +23,19 @@
                 </p>
             </div>
 
-            <a href="{{ route('admin.master.create', $jenis) }}"
+            {{-- <a href="{{ route('admin.master.create', $jenis) }}"
                 class="ui-btn-primary inline-flex w-full items-center justify-center gap-2 sm:w-auto">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                </svg>
+                Tambah Data
+            </a> --}}
+            <a href="{{ route('admin.master.create', $jenis) }}"
+                class="ui-btn-primary inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
                 </svg>
                 Tambah Data
             </a>
@@ -106,6 +114,8 @@
                                                 class="{{ $item->{$column} === 'aktif' ? 'ui-badge-approved' : 'ui-badge-neutral' }}">
                                                 {{ $item->{$column} }}
                                             </span>
+                                        @elseif ($column === 'roles')
+                                            {{ $item->roles->pluck('name')->implode(', ') ?: '—' }}
                                         @else
                                             {{ $item->{$column} ?? '—' }}
                                         @endif
@@ -175,6 +185,10 @@
                                                 <span
                                                     class="{{ $item->{$column} === 'aktif' ? 'ui-badge-approved' : 'ui-badge-neutral' }}">
                                                     {{ $item->{$column} }}
+                                                </span>
+                                            @elseif ($column === 'roles')
+                                                <span class="text-slate-700">
+                                                    {{ $item->roles->pluck('name')->implode(', ') ?: '—' }}
                                                 </span>
                                             @else
                                                 <span class="text-slate-700">

@@ -37,14 +37,13 @@ class PelanggaranService
 
         return $siswa->limit(10)
             ->get()
-            ->map(fn(Siswa $item): array => [
+            ->map(fn (Siswa $item): array => [
                 'id' => $item->id,
                 'nama_siswa' => $item->nama_siswa,
                 'nis' => $item->nis,
                 'kelas' => $item->kelas?->nama_kelas,
             ]);
     }
-
 
     public function buat(array $data, Pengguna $pelapor, array $bukti = []): Pelanggaran
     {

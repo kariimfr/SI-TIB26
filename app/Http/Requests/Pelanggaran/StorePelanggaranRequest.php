@@ -52,6 +52,7 @@ class StorePelanggaranRequest extends FormRequest
                         'nama_siswa_terlapor',
                         'Nama siswa tidak ditemukan. Periksa kembali nama lengkapnya.'
                     );
+
                     return;
                 }
 
@@ -60,6 +61,7 @@ class StorePelanggaranRequest extends FormRequest
                         'nama_siswa_terlapor',
                         'Nama siswa ditemukan lebih dari satu. Hubungi Admin untuk memastikan identitas siswa.'
                     );
+
                     return;
                 }
 

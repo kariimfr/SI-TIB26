@@ -1,9 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Laporan')
+@section('title', ($scope ?? null) === 'saya' ? 'Riwayat Saya' : 'Daftar Laporan')
 
 @section('content')
     @php
+        $modeRiwayat = ($scope ?? null) === 'saya';
+
         // Mengatur warna dan nama untuk setiap status laporan.
         $daftarStatus = [
             'menunggu' => [
@@ -48,25 +50,31 @@
                     </div>
 
                     <h1 class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                        Daftar Laporan
+                        {{ $modeRiwayat ? 'Riwayat Saya' : 'Daftar Laporan' }}
                     </h1>
 
                     <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
-                        Lihat dan kelola laporan pelanggaran siswa berdasarkan status,
-                        identitas siswa, dan tanggal kejadian.
+                        @if ($modeRiwayat)
+                            Riwayat laporan pelanggaran yang berkaitan dengan Anda.
+                        @else
+                            Lihat dan kelola laporan pelanggaran siswa berdasarkan status,
+                            identitas siswa, dan tanggal kejadian.
+                        @endif
                     </p>
                 </div>
 
-                @can('create', App\Models\Pelanggaran::class)
-                    <a href="{{ route('pelanggaran.create') }}"
-                        class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
-                        </svg>
-                        Buat Laporan
-                    </a>
-                @endcan
+                @unless (auth()->user()->hasRole('admin'))
+                    @can('create', App\Models\Pelanggaran::class)
+                        <a href="{{ route('pelanggaran.create') }}"
+                            class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                            </svg>
+                            Buat Laporan
+                        </a>
+                    @endcan
+                @endunless
             </div>
         </section>
 
@@ -99,6 +107,9 @@
             </div>
 
             <form method="GET" action="{{ route('pelanggaran.index') }}" class="space-y-4 p-4 sm:p-5">
+                @if (($scope ?? null) === 'saya')
+                    <input type="hidden" name="scope" value="saya">
+                @endif
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
                     {{-- Filter status --}}
@@ -185,17 +196,22 @@
             <div
                 class="flex flex-col gap-2 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
-                    <h2 class="text-base font-semibold text-slate-900">Data Laporan Pelanggaran</h2>
+                    <h2 class="text-base font-semibold text-slate-900">{{ $modeRiwayat ? 'Data Riwayat Pelanggaran' : 'Data Laporan Pelanggaran' }}</h2>
                     <p class="mt-1 text-xs text-slate-500">
                         Daftar laporan yang dapat Anda akses.
                     </p>
                 </div>
 
-                <span
-                    class="inline-flex w-fit items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
-                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                    {{ number_format($jumlahSemua) }} data
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('pelanggaran.export.excel', request()->query()) }}"
+                        class="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">Unduh Excel</a>
+                    <a href="{{ route('pelanggaran.export.pdf', request()->query()) }}"
+                        class="inline-flex h-9 items-center rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800">Unduh PDF</a>
+                    <span class="inline-flex w-fit items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        {{ number_format($jumlahSemua) }} data
+                    </span>
+                </div>
             </div>
 
             @if ($pelanggarans->isEmpty())
@@ -228,12 +244,14 @@
                             </a>
                         @endif
 
-                        @can('create', App\Models\Pelanggaran::class)
-                            <a href="{{ route('pelanggaran.create') }}"
-                                class="inline-flex h-10 items-center justify-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800">
-                                Buat Laporan
-                            </a>
-                        @endcan
+                        @unless (auth()->user()->hasRole('admin'))
+                            @can('create', App\Models\Pelanggaran::class)
+                                <a href="{{ route('pelanggaran.create') }}"
+                                    class="inline-flex h-10 items-center justify-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800">
+                                    Buat Laporan
+                                </a>
+                            @endcan
+                        @endunless
                     </div>
                 </div>
             @else

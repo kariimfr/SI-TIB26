@@ -141,6 +141,22 @@ class PelanggaranTest extends TestCase
         $this->assertSame(15, $pelanggaran->fresh()->poin_diberikan);
     }
 
+    public function test_trigger_snapshot_poin_terisi_saat_status_disetujui_langsung(): void
+    {
+        $jenis = JenisPelanggaran::factory()->create(['poin' => 20]);
+        $pelanggaran = Pelanggaran::factory()->create([
+            'jenis_pelanggaran_id' => $jenis->id,
+            'status' => 'menunggu',
+            'poin_diberikan' => null,
+        ]);
+
+        // Update langsung ke database (tanpa lewat PelanggaranService) untuk
+        // memastikan trigger DB yang mengisi snapshot poin.
+        $pelanggaran->update(['status' => 'disetujui']);
+
+        $this->assertSame(20, $pelanggaran->fresh()->poin_diberikan);
+    }
+
     public function test_penolakan_wajib_memiliki_alasan_dan_tidak_menambah_poin(): void
     {
         $admin = $this->pengguna('admin');
@@ -215,6 +231,27 @@ class PelanggaranTest extends TestCase
         $this->actingAs($siswaPengguna)
             ->get(route('pelanggaran.show', $laporanLain))
             ->assertForbidden();
+    }
+
+    public function test_scope_saya_membatasi_daftar_ke_siswa_milik_pengguna(): void
+    {
+        $pengguna = $this->pengguna('guru');
+
+        $siswaSaya = Siswa::factory()->create(['pengguna_id' => $pengguna->id]);
+        $siswaLain = Siswa::factory()->create();
+        $laporanSaya = Pelanggaran::factory()->create(['siswa_id' => $siswaSaya->id]);
+        $laporanLain = Pelanggaran::factory()->create(['siswa_id' => $siswaLain->id]);
+
+        $this->actingAs($pengguna)
+            ->get(route('pelanggaran.index', ['scope' => 'saya']))
+            ->assertOk()
+            ->assertViewHas('pelanggarans', fn ($paginator) => $paginator->pluck('id')->all() === [$laporanSaya->id]);
+
+        $this->actingAs($pengguna)
+            ->get(route('pelanggaran.index'))
+            ->assertOk()
+            ->assertViewHas('pelanggarans', fn ($paginator) => $paginator->pluck('id')->sort()->values()->all()
+                    === collect([$laporanSaya->id, $laporanLain->id])->sort()->values()->all());
     }
 
     public function test_siswa_tetap_dapat_membuat_laporan_walaupun_kebijakan_mati(): void
@@ -338,5 +375,27 @@ class PelanggaranTest extends TestCase
         $this->actingAs($guru)
             ->post(route('pelanggaran.verifikasi', $pelanggaran), ['keputusan' => 'setujui'])
             ->assertForbidden();
+    }
+
+    public function test_admin_dapat_mengunduh_export_excel(): void
+    {
+        $admin = $this->pengguna('admin');
+        Pelanggaran::factory()->create();
+
+        $this->actingAs($admin)
+            ->get(route('pelanggaran.export.excel'))
+            ->assertOk()
+            ->assertDownload();
+    }
+
+    public function test_admin_dapat_mengunduh_export_pdf(): void
+    {
+        $admin = $this->pengguna('admin');
+        Pelanggaran::factory()->create();
+
+        $this->actingAs($admin)
+            ->get(route('pelanggaran.export.pdf'))
+            ->assertOk()
+            ->assertDownload();
     }
 }

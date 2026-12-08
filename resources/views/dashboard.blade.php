@@ -79,6 +79,7 @@
         $kartu = 'rounded-2xl border border-slate-200/80 bg-white shadow-xs';
     @endphp
 
+    {{-- dashboard admin  --}}
     <div class="space-y-5">
         {{-- Header halaman & tombol aksi utama (+ Buat Laporan) --}}
         <div class="relative overflow-hidden rounded-3xl border border-emerald-200/70 bg-white/70 p-4 sm:p-6">
@@ -109,14 +110,16 @@
                     </div>
                 </div>
 
-                <a href="{{ route('pelanggaran.create') }}"
-                    class="ui-btn-primary inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
-                    </svg>
-                    Buat Laporan
-                </a>
+                @unless ($pengguna->hasRole('admin'))
+                    <a href="{{ route('pelanggaran.create') }}"
+                        class="ui-btn-primary inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                        </svg>
+                        Buat Laporan
+                    </a>
+                @endunless
             </header>
         </div>
 
@@ -407,10 +410,12 @@
                             <p class="mx-auto mt-1 max-w-md text-xs text-slate-600">Laporan yang Anda buat akan tampil di
                                 sini lengkap
                                 dengan status dan poinnya.</p>
-                            <a href="{{ route('pelanggaran.create') }}"
-                                class="ui-btn-primary mt-4 inline-flex h-9 items-center rounded-lg bg-emerald-700 px-4 text-xs font-medium text-white hover:bg-emerald-800">
-                                Buat laporan pertama
-                            </a>
+                            @unless ($pengguna->hasRole('admin'))
+                                <a href="{{ route('pelanggaran.create') }}"
+                                    class="ui-btn-primary mt-4 inline-flex h-9 items-center rounded-lg bg-emerald-700 px-4 text-xs font-medium text-white hover:bg-emerald-800">
+                                    Buat laporan pertama
+                                </a>
+                            @endunless
                         </div>
                     @else
                         <div class="mt-3 space-y-2.5 md:hidden">
@@ -639,6 +644,7 @@
                         </div>
                     </section>
                 @endif
+
                 @unless ($pengguna->hasRole('admin'))
                     <section class="{{ $kartu }} p-3 sm:p-4" aria-labelledby="judul-aksi">
                         <section class="{{ $kartu }} p-3 sm:p-4" aria-labelledby="judul-aksi">

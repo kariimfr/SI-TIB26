@@ -44,6 +44,12 @@ Route::middleware('auth')->group(function () {
 
     // Pelanggaran
     Route::get('/pelanggaran', [PelanggaranController::class, 'index'])->name('pelanggaran.index');
+
+    // export
+    Route::get('/pelanggaran/export/excel', [PelanggaranController::class, 'exportExcel'])
+        ->name('pelanggaran.export.excel');
+    Route::get('/pelanggaran/export/pdf', [PelanggaranController::class, 'exportPdf'])
+        ->name('pelanggaran.export.pdf');
     Route::get('/pelanggaran/cari-siswa', [PelanggaranController::class, 'cariSiswa'])->name('pelanggaran.cari-siswa');
     Route::get('/pelanggaran/create', [PelanggaranController::class, 'create'])->name('pelanggaran.create');
     Route::post('/pelanggaran', [PelanggaranController::class, 'store'])->name('pelanggaran.store');

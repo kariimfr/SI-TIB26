@@ -27,10 +27,13 @@
                 : ($penggunaLayout->hasRole('siswa')
                     ? 'Siswa'
                     : 'Menunggu persetujuan'));
+
+        $buatLaporanAktif = request()->routeIs('pelanggaran.create');
         $riwayatAktif = request()->routeIs('pelanggaran.index') && request('scope') === 'saya';
         $daftarAktif = request()->routeIs('pelanggaran.index') && !$riwayatAktif;
-        $menuAktif = 'border-white bg-emerald-700 text-white shadow-sm';
-        $menuBiasa =
+
+        $kelasMenuAktif = 'border-white bg-emerald-700 text-white shadow-sm';
+        $kelasMenuBiasa =
             'border-transparent text-emerald-100 hover:border-emerald-400 hover:bg-emerald-700/70 hover:text-white';
         $tabDasar =
             'inline-flex min-h-10 items-center border-b-2 px-1 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800';
@@ -67,7 +70,7 @@
 
             <nav class="mt-7 flex-1 space-y-1" aria-label="Navigasi utama">
                 <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif
-                    class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ request()->routeIs('dashboard') ? $menuAktif : $menuBiasa }}">
+                    class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ request()->routeIs('dashboard') ? $kelasMenuAktif : $kelasMenuBiasa }}">
                     <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -75,17 +78,19 @@
                     </svg>
                     Dashboard
                 </a>
-                <a href="{{ route('pelanggaran.create') }}" @if (request()->routeIs('pelanggaran.create')) aria-current="page" @endif
-                    class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ request()->routeIs('pelanggaran.create') ? $menuAktif : $menuBiasa }}">
-                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
-                    </svg>
-                    Buat Laporan
-                </a>
+                @unless ($penggunaLayout->hasRole('admin'))
+                    <a href="{{ route('pelanggaran.create') }}" @if ($buatLaporanAktif) aria-current="page" @endif
+                        class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ $buatLaporanAktif ? $kelasMenuAktif : $kelasMenuBiasa }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                        </svg>
+                        Buat Laporan
+                    </a>
+                @endunless
                 @can('view_pelanggaran')
                     <a href="{{ route('pelanggaran.index') }}" @if ($daftarAktif) aria-current="page" @endif
-                        class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ $daftarAktif ? $menuAktif : $menuBiasa }}">
+                        class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ $daftarAktif ? $kelasMenuAktif : $kelasMenuBiasa }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
@@ -94,7 +99,7 @@
                     </a>
                     <a href="{{ route('pelanggaran.index', ['scope' => 'saya']) }}"
                         @if ($riwayatAktif) aria-current="page" @endif
-                        class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ $riwayatAktif ? $menuAktif : $menuBiasa }}">
+                        class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ $riwayatAktif ? $kelasMenuAktif : $kelasMenuBiasa }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -106,8 +111,8 @@
 
                 @can('manage_perkembangan_sikap')
                     <a href="{{ route('perkembangan-sikap.index') }}"
-                        @if (request()->routeIs('perkembangan-sikap.*')) aria-current="page" @endif
-                        class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ request()->routeIs('perkembangan-sikap.*') ? $menuAktif : $menuBiasa }}">
+                        @if (request()->routeIs('perkembangan-sikap.')) aria-current="page" @endif
+                        class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ request()->routeIs('perkembangan-sikap.*') ? $kelasMenuAktif : $kelasMenuBiasa }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M5 4h14v16H5z" />
@@ -121,8 +126,8 @@
                     </div>
                     @can('manage-master-data')
                         <a href="{{ route('admin.master.index', 'pengguna') }}"
-                            @if (request()->routeIs('admin.master.*')) aria-current="page" @endif
-                            class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ request()->routeIs('admin.master.*') ? $menuAktif : $menuBiasa }}">
+                            @if (request()->routeIs('admin.master.')) aria-current="page" @endif
+                            class="flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition {{ request()->routeIs('admin.master.*') ? $kelasMenuAktif : $kelasMenuBiasa }}">
                             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="1.8" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h10" />
@@ -182,15 +187,15 @@
                 <nav class="hidden items-center gap-6 lg:flex" aria-label="Navigasi utama">
                     <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif
                         class="{{ $tabDasar }} {{ request()->routeIs('dashboard') ? $tabAktif : $tabBiasa }}">Dashboard</a>
-                    <a href="{{ route('pelanggaran.create') }}"
-                        @if (request()->routeIs('pelanggaran.create')) aria-current="page" @endif
-                        class="{{ $tabDasar }} {{ request()->routeIs('pelanggaran.create') ? $tabAktif : $tabBiasa }}">Buat
-                        Laporan</a>
 
                     @if ($penggunaLayout->hasRole('admin'))
+                        <a href="{{ route('pelanggaran.index') }}" @if ($daftarAktif) aria-current="page" @endif
+                            class="{{ $tabDasar }} {{ $daftarAktif ? $tabAktif : $tabBiasa }}">
+                            Daftar Pelanggaran
+                        </a>
                         <details id="aksi-cepat-dropdown" class="relative">
                             <summary
-                                class="{{ $tabDasar }} {{ request()->routeIs('pelanggaran.index') || request()->routeIs('admin.master.*') ? $tabAktif : $tabBiasa }} cursor-pointer list-none gap-2">
+                                class="{{ $tabDasar }} {{ request()->routeIs('admin.master.*') || request()->routeIs('perkembangan-sikap.*') ? $tabAktif : $tabBiasa }} cursor-pointer list-none gap-2">
                                 Aksi Cepat
                                 <svg class="h-4 w-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -200,13 +205,6 @@
 
                             <div
                                 class="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                                @can('view_pelanggaran')
-                                    <a href="{{ route('pelanggaran.index') }}"
-                                        class="block rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
-                                        Daftar Laporan
-                                    </a>
-                                @endcan
-
                                 @can('manage-master-data')
                                     <a href="{{ route('admin.master.index', 'pengguna') }}"
                                         class="block rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
@@ -229,6 +227,17 @@
                         </details>
                     @else
                         @can('view_pelanggaran')
+                            {{-- <a href="{{ route('pelanggaran.create') }}"
+                                @if (request()->routeIs('pelanggaran.create')) aria-current="page" @endif
+                                class="{{ request()->routeIs('pelanggaran.create') ? $menuAktif : $menuBiasa }}">
+                                Buat Laporan
+                            </a> --}}
+                            <a href="{{ route('pelanggaran.create') }}"
+                                @if ($buatLaporanAktif) aria-current="page" @endif
+                                class="{{ $tabDasar }} {{ $buatLaporanAktif ? $tabAktif : $tabBiasa }}">
+                                Buat Laporan
+                            </a>
+
                             <a href="{{ route('pelanggaran.index') }}"
                                 @if ($daftarAktif) aria-current="page" @endif
                                 class="{{ $tabDasar }} {{ $daftarAktif ? $tabAktif : $tabBiasa }}">

@@ -253,4 +253,48 @@ class MasterDataTest extends TestCase
         $this->assertNull($pengguna->fresh()->permintaan_role);
         $this->assertSame('aktif', $siswa->fresh()->status);
     }
+
+    public function test_halaman_pengguna_menampilkan_role_aktual(): void
+    {
+        $pengguna = Pengguna::factory()->create(['nama' => 'Guru Kesiswaan']);
+        $pengguna->assignRole('guru');
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.master.index', 'pengguna'))
+            ->assertOk()
+            ->assertSee('Guru Kesiswaan')
+            ->assertSeeText('guru');
+    }
+
+    public function test_role_dan_dashboard_berubah_menjadi_admin_setelah_diedit(): void
+    {
+        $pengguna = Pengguna::factory()->create([
+            'nama' => 'Guru Kesiswaan',
+            'email' => 'kesiswaan@example.com',
+        ]);
+        $pengguna->assignRole('guru');
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.master.update', ['pengguna', $pengguna->id]), [
+                'nama' => $pengguna->nama,
+                'email' => $pengguna->email,
+                'roles' => ['admin'],
+            ])
+            ->assertRedirect(route('admin.master.index', 'pengguna'));
+
+        $pengguna->refresh();
+
+        $this->assertTrue($pengguna->hasRole('admin'));
+        $this->assertFalse($pengguna->hasRole('guru'));
+
+        $this->actingAs($pengguna)
+            ->get(route('admin.master.index', 'pengguna'))
+            ->assertOk()
+            ->assertSeeText('admin');
+
+        $this->actingAs($pengguna)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('adminDashboard', fn ($value) => $value !== null);
+    }
 }

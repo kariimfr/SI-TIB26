@@ -21,11 +21,10 @@ class MasterDataController extends Controller
             'pengguna' => [
                 'model' => Pengguna::class,
                 'label' => 'Pengguna',
-                'columns' => ['nama', 'email', 'permintaan_role'],
+                'columns' => ['nama', 'email', 'roles'],
                 'fields' => [
                     'nama' => ['label' => 'Nama', 'type' => 'text'],
                     'email' => ['label' => 'Email', 'type' => 'email'],
-                    'permintaan_role' => ['label' => 'Permintaan role', 'type' => 'readonly'],
                     'password' => ['label' => 'Kata sandi (kosongkan jika tidak diubah)', 'type' => 'password'],
                     'roles' => ['label' => 'Role', 'type' => 'roles', 'options' => ['admin', 'guru', 'siswa']],
                 ],
@@ -105,12 +104,17 @@ class MasterDataController extends Controller
     public function index(string $jenis): View
     {
         $config = $this->resource($jenis);
+        $query = $config['model']::query();
+
+        if ($config['model'] === Pengguna::class) {
+            $query->with('roles');
+        }
 
         return view('admin.master.index', [
             'jenis' => $jenis,
             'config' => $config,
             'fieldLabels' => collect($config['fields'])->mapWithKeys(fn (array $field, string $key): array => [$key => $field['label']])->all(),
-            'items' => $config['model']::latest()->paginate(15),
+            'items' => $query->latest()->paginate(15),
         ]);
     }
 

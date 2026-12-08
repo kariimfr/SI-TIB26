@@ -26,7 +26,7 @@
                                     </label>
                                 @endforeach
                             </div>
-                            <p class="ui-help">Centang role yang diberikan. Permintaan role dari pendaftaran tetap ditampilkan sebagai catatan.</p>
+                            <p class="ui-help">Centang role yang diberikan kepada pengguna.</p>
                         @elseif ($field['type'] === 'readonly')
                             <span class="ui-label">{{ $field['label'] }}</span>
                             <p class="ui-card mt-1 bg-slate-50 px-3 py-2 text-sm text-slate-700">{{ old($name, $item?->{$name}) ?: '—' }}</p>

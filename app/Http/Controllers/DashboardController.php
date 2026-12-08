@@ -19,9 +19,10 @@ class DashboardController extends Controller
         $bisaLihat = $pengguna->can('viewAny', Pelanggaran::class);
         $lingkupSendiri = $pengguna->hasRole('siswa') || ! $bisaLihat;
 
-        $siswaSendiri = $pengguna->hasRole('siswa')
-            || $pengguna->permintaan_role === 'siswa'
-            || $pengguna->siswa()->exists();
+        $siswaSendiri = ! $pengguna->hasRole('admin')
+            && ($pengguna->hasRole('siswa')
+                || $pengguna->permintaan_role === 'siswa'
+                || $pengguna->siswa()->exists());
 
         $query = Pelanggaran::query()
             ->with(['siswa', 'jenisPelanggaran', 'pelapor']);
@@ -29,16 +30,14 @@ class DashboardController extends Controller
         if ($bisaLihat && $pengguna->hasRole('siswa')) {
             $query->whereHas(
                 'siswa',
-                fn($builder) =>
-                $builder->where('pengguna_id', $pengguna->id)
+                fn ($builder) => $builder->where('pengguna_id', $pengguna->id)
             );
         } elseif (! $bisaLihat) {
             $query->where(function ($builder) use ($pengguna): void {
                 $builder->where('pelapor_id', $pengguna->id)
                     ->orWhereHas(
                         'siswa',
-                        fn($siswa) =>
-                        $siswa->where('pengguna_id', $pengguna->id)
+                        fn ($siswa) => $siswa->where('pengguna_id', $pengguna->id)
                     );
             });
         }
@@ -61,8 +60,7 @@ class DashboardController extends Controller
         $perkembangan = [];
 
         if ($siswaSendiri) {
-            $milikSiswa = fn($builder) =>
-            $builder->where('pengguna_id', $pengguna->id);
+            $milikSiswa = fn ($builder) => $builder->where('pengguna_id', $pengguna->id);
 
             $tindakLanjutQuery = TindakLanjut::query()
                 ->whereHas('pelanggaran.siswa', $milikSiswa);
@@ -84,8 +82,7 @@ class DashboardController extends Controller
             $totalPenilaian = $distribusi->sum();
 
             $nilaiPerkembangan = $distribusi->reduce(
-                fn($carry, $jumlah, $hasil) =>
-                $carry + ($bobot[$hasil] ?? 0) * $jumlah,
+                fn ($carry, $jumlah, $hasil) => $carry + ($bobot[$hasil] ?? 0) * $jumlah,
                 0
             );
 
