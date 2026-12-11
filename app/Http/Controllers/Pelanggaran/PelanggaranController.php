@@ -31,19 +31,33 @@ class PelanggaranController extends Controller
         $status = $request->input('status');
         $scope = $request->input('scope');
 
+        // Admin tetap melihat seluruh laporan, walaupun akunnya juga punya role siswa.
+        $hanyaSiswa = $pengguna->hasRole('siswa') && ! $pengguna->hasRole('admin');
+
         $query = Pelanggaran::query()
             ->with(['siswa', 'jenisPelanggaran', 'pelapor'])
             ->latest('tanggal_kejadian');
 
-        if ($pengguna->hasRole('siswa') || $scope === 'saya') {
-            $query->whereHas('siswa', fn ($builder) => $builder->where('pengguna_id', $pengguna->id));
+        if ($hanyaSiswa) {
+            $query->where(function ($builder) use ($pengguna, $hanyaSiswa, $scope): void {
+                // Laporan tentang siswa milik akun ini.
+                $builder->whereHas('siswa', function ($siswa) use ($pengguna): void {
+                    $siswa->where('pengguna_id', $pengguna->id);
+                });
+
+                // Di daftar utama, siswa juga melihat laporan yang ia buat sendiri.
+                // "Riwayat Saya" (scope=saya) tetap hanya laporan tentang dirinya.
+                if ($hanyaSiswa && $scope !== 'saya') {
+                    $builder->orWhere('pelapor_id', $pengguna->id);
+                }
+            });
         }
 
         if (in_array($status, ['menunggu', 'disetujui', 'ditolak'], true)) {
             $query->where('status', $status);
         }
 
-        if ($request->filled('siswa_id') && ! $pengguna->hasRole('siswa')) {
+        if ($request->filled('siswa_id') && ! $hanyaSiswa) {
             $query->where('siswa_id', $request->integer('siswa_id'));
         }
 
@@ -56,6 +70,7 @@ class PelanggaranController extends Controller
         }
 
         return view('pelanggaran.index', [
+            // paginate() membagi daftar panjang menjadi beberapa halaman
             'pelanggarans' => $query->paginate(15)->withQueryString(),
             'jenisPelanggaran' => JenisPelanggaran::where('status', 'aktif')->pluck('nama_pelanggaran', 'id'),
             'filter' => $request->only(['status', 'siswa_id', 'dari', 'sampai']),
@@ -143,14 +158,19 @@ class PelanggaranController extends Controller
             'sampai',
         ]);
 
-        // Siswa (atau mode riwayat "saya") hanya mengekspor laporan atas dirinya sendiri.
-        $penggunaId = ($pengguna->hasRole('siswa') || $request->input('scope') === 'saya')
-            ? $pengguna->id
-            : null;
+        // Admin tetap mengekspor seluruh laporan, walaupun akunnya juga punya role siswa.
+        $hanyaSiswa = $pengguna->hasRole('siswa') && ! $pengguna->hasRole('admin');
+        $scopeSaya = $request->input('scope') === 'saya';
+
+        // Siswa (atau mode riwayat "saya") hanya mengekspor laporan tentang dirinya.
+        $penggunaId = ($hanyaSiswa || $scopeSaya) ? $pengguna->id : null;
+
+        // Di daftar utama, laporan yang dibuat siswa sendiri juga ikut diekspor.
+        $termasukLaporanDibuat = $hanyaSiswa && ! $scopeSaya;
 
         return Excel::download(
-            new PelanggaranExport($filter, $penggunaId),
-            'laporan-pelanggaran-'.now()->format('Y-m-d').'.xlsx'
+            new PelanggaranExport($filter, $penggunaId, $termasukLaporanDibuat),
+            'laporan-pelanggaran-' . now()->format('Y-m-d') . '.xlsx'
         );
     }
 
@@ -160,15 +180,19 @@ class PelanggaranController extends Controller
 
         $pengguna = $request->user();
         $filter = $request->only(['status', 'siswa_id', 'dari', 'sampai']);
-        $penggunaId = ($pengguna->hasRole('siswa') || $request->input('scope') === 'saya')
-            ? $pengguna->id
-            : null;
-        $rows = (new PelanggaranExport($filter, $penggunaId))->collection();
+
+        $hanyaSiswa = $pengguna->hasRole('siswa') && ! $pengguna->hasRole('admin');
+        $scopeSaya = $request->input('scope') === 'saya';
+
+        $penggunaId = ($hanyaSiswa || $scopeSaya) ? $pengguna->id : null;
+        $termasukLaporanDibuat = $hanyaSiswa && ! $scopeSaya;
+
+        $rows = (new PelanggaranExport($filter, $penggunaId, $termasukLaporanDibuat))->collection();
 
         return Pdf::loadView('exports.pelanggaran-pdf', [
             'rows' => $rows,
             'tanggalCetak' => now()->format('d-m-Y H:i'),
         ])->setPaper('a4', 'landscape')
-            ->download('laporan-pelanggaran-'.now()->format('Y-m-d').'.pdf');
+            ->download('laporan-pelanggaran-' . now()->format('Y-m-d') . '.pdf');
     }
 }

@@ -113,7 +113,7 @@ class MasterDataController extends Controller
         return view('admin.master.index', [
             'jenis' => $jenis,
             'config' => $config,
-            'fieldLabels' => collect($config['fields'])->mapWithKeys(fn (array $field, string $key): array => [$key => $field['label']])->all(),
+            'fieldLabels' => collect($config['fields'])->mapWithKeys(fn(array $field, string $key): array => [$key => $field['label']])->all(),
             'items' => $query->latest()->paginate(15),
         ]);
     }
@@ -140,12 +140,27 @@ class MasterDataController extends Controller
         $item = $config['model']::create($data);
 
         if ($item instanceof Pengguna) {
+            // syncRoles($roles) menyimpan role baru ke akun
             $item->syncRoles($roles);
         }
 
         return redirect()->route('admin.master.index', $jenis)->with('status', 'Data berhasil disimpan.');
     }
 
+    public function show(string $jenis, string $master): View
+    {
+        // Halaman detail ini hanya untuk Tata Tertib.
+        abort_unless($jenis === 'tata_tertib', 404);
+
+        $config = $this->resource($jenis);
+        $item = $config['model']::findOrFail($master);
+
+        return view('admin.master.show', [
+            'jenis' => $jenis,
+            'config' => $config,
+            'item' => $item,
+        ]);
+    }
     public function edit(string $jenis, string $master): View
     {
         $config = $this->resource($jenis);
@@ -172,6 +187,7 @@ class MasterDataController extends Controller
 
         $item->update($data);
 
+        // menyimpan role baru ke akun 
         if ($item instanceof Pengguna) {
             $item->syncRoles($roles);
 

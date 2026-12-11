@@ -45,6 +45,7 @@
         <div id="sidebar-overlay" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[1px] lg:hidden"></div>
 
         {{-- Menu geser untuk layar kecil. Id dan perilakunya tetap sama agar resources/js/app.js tidak perlu diubah. --}}
+        {{-- <aside> Bagian samping halaman, biasanya untuk menu atau informasi tambahan. --}}
         <aside id="sidebar"
             class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-emerald-800 px-4 py-5 text-white transition-transform duration-200 lg:hidden">
             <div class="flex items-center justify-between gap-3 px-1">
@@ -105,7 +106,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0" />
                         </svg>
-                        Riwayat Saya
+                        Riwayat Siswa
                     </a>
                 @endcan
 
@@ -188,8 +189,10 @@
                     <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif
                         class="{{ $tabDasar }} {{ request()->routeIs('dashboard') ? $tabAktif : $tabBiasa }}">Dashboard</a>
 
+                    {{-- mengecek apakah Akun ini punya role admin?, jika iya, menu admin ditampilkan --}}
                     @if ($penggunaLayout->hasRole('admin'))
-                        <a href="{{ route('pelanggaran.index') }}" @if ($daftarAktif) aria-current="page" @endif
+                        <a href="{{ route('pelanggaran.index') }}"
+                            @if ($daftarAktif) aria-current="page" @endif
                             class="{{ $tabDasar }} {{ $daftarAktif ? $tabAktif : $tabBiasa }}">
                             Daftar Pelanggaran
                         </a>
@@ -205,6 +208,7 @@
 
                             <div
                                 class="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                                {{-- @can Tampilkan bagian ini hanya jika pengguna punya izin --}}
                                 @can('manage-master-data')
                                     <a href="{{ route('admin.master.index', 'pengguna') }}"
                                         class="block rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
@@ -227,11 +231,6 @@
                         </details>
                     @else
                         @can('view_pelanggaran')
-                            {{-- <a href="{{ route('pelanggaran.create') }}"
-                                @if (request()->routeIs('pelanggaran.create')) aria-current="page" @endif
-                                class="{{ request()->routeIs('pelanggaran.create') ? $menuAktif : $menuBiasa }}">
-                                Buat Laporan
-                            </a> --}}
                             <a href="{{ route('pelanggaran.create') }}"
                                 @if ($buatLaporanAktif) aria-current="page" @endif
                                 class="{{ $tabDasar }} {{ $buatLaporanAktif ? $tabAktif : $tabBiasa }}">
@@ -247,7 +246,7 @@
                             <a href="{{ route('pelanggaran.index', ['scope' => 'saya']) }}"
                                 @if ($riwayatAktif) aria-current="page" @endif
                                 class="{{ $tabDasar }} {{ $riwayatAktif ? $tabAktif : $tabBiasa }}">
-                                Riwayat Saya
+                                {{ $penggunaLayout->hasRole('guru') ? 'Riwayat Siswa' : 'Riwayat Saya' }}
                             </a>
                         @endcan
                     @endif

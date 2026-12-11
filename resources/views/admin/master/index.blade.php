@@ -13,7 +13,7 @@
                     Master Data SI-TIB
                 </div>
 
-                <h1 class="ui-page-title">
+                <h1 class="ui-page-title text-emerald-800">
                     {{ $config['label'] }}
                 </h1>
 
@@ -129,6 +129,12 @@
                                 class="ui-btn-secondary flex-1 text-center">
                                 Ubah
                             </a>
+                            @if ($jenis === 'tata_tertib')
+                                <a href="{{ route('admin.master.show', [$jenis, $item->id]) }}"
+                                    class="text-sm font-semibold text-emerald-800 hover:text-emerald-950">
+                                    Detail
+                                </a>
+                            @endif
 
                             <form method="POST" action="{{ route('admin.master.destroy', [$jenis, $item->id]) }}"
                                 class="flex-1" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
@@ -200,6 +206,14 @@
 
                                     <td class="ui-td whitespace-nowrap">
                                         <div class="flex items-center justify-center gap-3">
+                                            @if ($jenis === 'tata_tertib')
+                                                <a href="{{ route('admin.master.show', [$jenis, $item->id]) }}"
+                                                    class="rounded-lg bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100">
+                                                    {{-- class="rounded-lg bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100"> --}}
+                                                    Detail
+                                                </a>
+                                                <span class="text-slate-200">|</span>
+                                            @endif
                                             <a href="{{ route('admin.master.edit', [$jenis, $item->id]) }}"
                                                 class="text-sm font-semibold text-emerald-800 transition hover:text-emerald-950">
                                                 Ubah

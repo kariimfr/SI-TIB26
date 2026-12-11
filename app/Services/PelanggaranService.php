@@ -37,7 +37,7 @@ class PelanggaranService
 
         return $siswa->limit(10)
             ->get()
-            ->map(fn (Siswa $item): array => [
+            ->map(fn(Siswa $item): array => [
                 'id' => $item->id,
                 'nama_siswa' => $item->nama_siswa,
                 'nis' => $item->nis,
@@ -100,6 +100,7 @@ class PelanggaranService
         });
     }
 
+    // trigger
     public function setujui(Pelanggaran $pelanggaran, Pengguna $validator): Pelanggaran
     {
         return DB::transaction(function () use ($pelanggaran, $validator): Pelanggaran {

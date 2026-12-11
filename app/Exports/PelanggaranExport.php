@@ -14,6 +14,7 @@ class PelanggaranExport implements FromCollection, WithHeadings
     public function __construct(
         private array $filter = [],
         private ?int $penggunaId = null,
+        private bool $termasukLaporanDibuat = false,
     ) {}
 
     public function collection(): Collection
@@ -25,8 +26,16 @@ class PelanggaranExport implements FromCollection, WithHeadings
 
         // Batasi laporan siswa sesuai akun yang sedang login.
         if ($this->penggunaId !== null) {
-            $query->whereHas('siswa', function ($builder) {
-                $builder->where('pengguna_id', $this->penggunaId);
+            $query->where(function ($builder) {
+                // Laporan tentang siswa milik akun ini.
+                $builder->whereHas('siswa', function ($siswa) {
+                    $siswa->where('pengguna_id', $this->penggunaId);
+                });
+
+                // Laporan yang dibuat sendiri ikut diambil, kecuali mode "Riwayat Saya".
+                if ($this->termasukLaporanDibuat) {
+                    $builder->orWhere('pelapor_id', $this->penggunaId);
+                }
             });
         }
 

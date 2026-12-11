@@ -18,7 +18,8 @@ class PelanggaranPolicy
             return true;
         }
 
-        if ($pengguna->hasRole('siswa')) {
+        // Admin tetap dapat melihat semua laporan, walaupun akunnya juga punya role siswa.
+        if ($pengguna->hasRole('siswa') && ! $pengguna->hasRole('admin')) {
             return $pengguna->can('view_pelanggaran')
                 && $pelanggaran->siswa?->pengguna_id === $pengguna->id;
         }

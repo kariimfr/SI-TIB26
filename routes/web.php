@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pelanggaran/{pelanggaran}', [PelanggaranController::class, 'show'])->name('pelanggaran.show');
 
     // Master Data Admin
+    // menjalankan pemeriksaan akses.
     Route::middleware('can:manage-master-data')
         ->prefix('admin')
         ->name('admin.')
@@ -75,6 +76,10 @@ Route::middleware('auth')->group(function () {
 
             Route::post('master/{jenis}', [MasterDataController::class, 'store'])
                 ->name('master.store')
+                ->where('jenis', $pattern);
+
+            Route::get('master/{jenis}/{master}', [MasterDataController::class, 'show'])
+                ->name('master.show')
                 ->where('jenis', $pattern);
 
             Route::get('master/{jenis}/{master}/edit', [MasterDataController::class, 'edit'])

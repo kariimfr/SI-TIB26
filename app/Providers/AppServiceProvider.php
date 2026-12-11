@@ -16,11 +16,14 @@ class AppServiceProvider extends ServiceProvider
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
+
+    // Aturannya ada di AppServiceProvider.php 
     public function boot(): void
     {
-        Gate::define('manage-master-data', fn (Pengguna $pengguna): bool => $pengguna->hasRole('admin'));
+        // gate::define : hanya akun dengan role admin yang boleh masuk.
+        // bool: true atau false.
+        Gate::define('manage-master-data', function (Pengguna $pengguna): bool {
+            return $pengguna->hasRole('admin');
+        });
     }
 }

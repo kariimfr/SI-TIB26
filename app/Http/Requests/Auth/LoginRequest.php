@@ -23,7 +23,9 @@ class LoginRequest extends FormRequest
 
     public function authenticate(): void
     {
+        // attempt Mencoba login dengan email dan password; jika tidak cocok, tampilkan pesan gagal.
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            // Hentikan proses dan tampilkan pesan jika login gagal.
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);

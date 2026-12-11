@@ -15,18 +15,59 @@ class PerkembanganSikapController extends Controller
     /**
      * Menampilkan semua data perkembangan sikap.
      */
-    public function index(): View
+
+    /**
+     * Menampilkan data perkembangan sikap beserta filter.
+     */
+    public function index(Request $request): View
     {
-        $dataPerkembangan = PerkembanganSikap::with([
+        $query = PerkembanganSikap::with([
             'siswa.pengguna',
             'tindakLanjut',
             'penilai',
-        ])
-            ->latest('tanggal_penilaian')
-            ->paginate(10);
+        ])->latest('tanggal_penilaian');
 
-        return view('perkembangan-sikap.index', compact('dataPerkembangan'));
+        // Filter hasil perkembangan.
+        if ($request->filled('hasil_perkembangan')) {
+            $query->where(
+                'hasil_perkembangan',
+                $request->input('hasil_perkembangan')
+            );
+        }
+
+        // Filter berdasarkan ID siswa.
+        if ($request->filled('siswa_id')) {
+            $query->where('siswa_id', $request->integer('siswa_id'));
+        }
+
+        // Filter tanggal awal penilaian.
+        if ($request->filled('dari')) {
+            $query->whereDate(
+                'tanggal_penilaian',
+                '>=',
+                $request->input('dari')
+            );
+        }
+
+        // Filter tanggal akhir penilaian.
+        if ($request->filled('sampai')) {
+            $query->whereDate(
+                'tanggal_penilaian',
+                '<=',
+                $request->input('sampai')
+            );
+        }
+
+        // Menampilkan data dengan pagination.
+        $dataPerkembangan = $query
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('perkembangan-sikap.index', compact(
+            'dataPerkembangan'
+        ));
     }
+
 
     /**
      * Menampilkan form untuk menambahkan perkembangan sikap.
@@ -80,7 +121,7 @@ class PerkembanganSikapController extends Controller
 
             if (! $tindakLanjutValid) {
                 throw ValidationException::withMessages([
-                    'tindak_lanjut_id' => 'Tindak lanjut tidak sesuai dengan siswa yang dipilih.',
+                    'tindak_lanjut_id' => 'Tindak lanjut tidak sesuai dengan siswa yang dip qilih.',
                 ]);
             }
         }

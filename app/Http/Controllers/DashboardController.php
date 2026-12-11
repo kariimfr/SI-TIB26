@@ -17,7 +17,10 @@ class DashboardController extends Controller
         $pengguna = auth()->user();
 
         $bisaLihat = $pengguna->can('viewAny', Pelanggaran::class);
-        $lingkupSendiri = $pengguna->hasRole('siswa') || ! $bisaLihat;
+
+        // Admin tetap melihat seluruh laporan, walaupun akunnya juga punya role siswa.
+        $hanyaSiswa = $pengguna->hasRole('siswa') && ! $pengguna->hasRole('admin');
+        $lingkupSendiri = $hanyaSiswa || ! $bisaLihat;
 
         $siswaSendiri = ! $pengguna->hasRole('admin')
             && ($pengguna->hasRole('siswa')
@@ -27,17 +30,20 @@ class DashboardController extends Controller
         $query = Pelanggaran::query()
             ->with(['siswa', 'jenisPelanggaran', 'pelapor']);
 
-        if ($bisaLihat && $pengguna->hasRole('siswa')) {
-            $query->whereHas(
-                'siswa',
-                fn ($builder) => $builder->where('pengguna_id', $pengguna->id)
-            );
+        if ($bisaLihat && $hanyaSiswa) {
+            // Siswa melihat laporan tentang dirinya dan laporan yang ia buat sendiri.
+            $query->where(function ($builder) use ($pengguna): void {
+                $builder->where('pelapor_id', $pengguna->id)
+                    ->orWhereHas('siswa', function ($siswa) use ($pengguna): void {
+                        $siswa->where('pengguna_id', $pengguna->id);
+                    });
+            });
         } elseif (! $bisaLihat) {
             $query->where(function ($builder) use ($pengguna): void {
                 $builder->where('pelapor_id', $pengguna->id)
                     ->orWhereHas(
                         'siswa',
-                        fn ($siswa) => $siswa->where('pengguna_id', $pengguna->id)
+                        fn($siswa) => $siswa->where('pengguna_id', $pengguna->id)
                     );
             });
         }
@@ -60,7 +66,7 @@ class DashboardController extends Controller
         $perkembangan = [];
 
         if ($siswaSendiri) {
-            $milikSiswa = fn ($builder) => $builder->where('pengguna_id', $pengguna->id);
+            $milikSiswa = fn($builder) => $builder->where('pengguna_id', $pengguna->id);
 
             $tindakLanjutQuery = TindakLanjut::query()
                 ->whereHas('pelanggaran.siswa', $milikSiswa);
@@ -82,7 +88,7 @@ class DashboardController extends Controller
             $totalPenilaian = $distribusi->sum();
 
             $nilaiPerkembangan = $distribusi->reduce(
-                fn ($carry, $jumlah, $hasil) => $carry + ($bobot[$hasil] ?? 0) * $jumlah,
+                fn($carry, $jumlah, $hasil) => $carry + ($bobot[$hasil] ?? 0) * $jumlah,
                 0
             );
 
@@ -108,7 +114,7 @@ class DashboardController extends Controller
             ];
         }
 
-        // Analisis tambahan khusus dashboard Admin.
+        // Analisis khusus dashboard Admin.
         $adminDashboard = null;
 
         if ($pengguna->hasRole('admin')) {

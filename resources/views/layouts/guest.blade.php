@@ -11,8 +11,8 @@
 <body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
     <div class="flex min-h-screen flex-col">
 
-        {{-- Karena kita ingin navbar muncul di semua halaman kecuali halaman login Kalau tanpa !:
-        Justru navbar hanya muncul ketika pengguna membuka halaman login. --}}
+        {{-- navbar muncul di semua halaman kecuali halaman login Kalau tanpa !:
+        navbar hanya muncul ketika pengguna membuka halaman login. --}}
         @if (!request()->routeIs('login') && !request()->routeIs('register'))
             <header class="border-b border-slate-200 bg-white">
                 <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
